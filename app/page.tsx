@@ -100,7 +100,7 @@ export default async function Home() {
                 
                 {review.imageUrl && (
                   <Link href={`/review/${review.slug}`} className="block relative w-full h-64 sm:h-80 md:h-96 rounded-lg overflow-hidden mb-2 group">
-                    <img 
+                    <SafeImage 
                       src={review.imageUrl} 
                       alt="Review attachment" 
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
