@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, ThumbsUp, Share2, Clock } from "lucide-react";
 import PostActions from "@/components/PostActions";
+import SafeImage from "@/components/SafeImage";
 
 export const revalidate = 60; // Revalidate cache every 60 seconds
 

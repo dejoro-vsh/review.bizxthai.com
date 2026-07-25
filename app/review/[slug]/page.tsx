@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 
+import SafeImage from "@/components/SafeImage";
+
 export const revalidate = 60;
 
 async function getPost(slug: string) {
@@ -87,7 +89,7 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
       <article className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
         {post.image_url && (
           <div className="w-full h-64 sm:h-80 md:h-96 relative bg-muted">
-            <img 
+            <SafeImage 
               src={post.image_url} 
               alt={post.title} 
               className="absolute inset-0 w-full h-full object-cover" 
