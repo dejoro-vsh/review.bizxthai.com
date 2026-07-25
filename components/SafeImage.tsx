@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 interface SafeImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallbackSrc?: string
@@ -25,13 +25,24 @@ export default function SafeImage({
 }: SafeImageProps) {
   const [imgSrc, setImgSrc] = useState(src)
   const [hasError, setHasError] = useState(false)
+  const imgRef = useRef<HTMLImageElement>(null)
 
-  // Determine fallback: Use provided, or pick deterministically from array based on alt length
   const resolvedFallback = fallbackSrc || FALLBACK_IMAGES[alt.length % FALLBACK_IMAGES.length];
+
+  useEffect(() => {
+    // Check if the image already errored before React hydrated
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalHeight === 0) {
+      if (!hasError) {
+        setImgSrc(resolvedFallback)
+        setHasError(true)
+      }
+    }
+  }, [hasError, resolvedFallback])
 
   return (
     <img
       {...props}
+      ref={imgRef}
       src={imgSrc || resolvedFallback}
       alt={alt}
       onError={() => {
