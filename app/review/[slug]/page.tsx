@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
-import { ChevronLeft, Calendar, User, ShoppingCart } from 'lucide-react';
+import { ChevronLeft, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 
 import SafeImage from "@/components/SafeImage";
+import AffiliateCtaButton from "@/components/AffiliateCtaButton";
+import ViewContentTracker from "@/components/ViewContentTracker";
 
 export const revalidate = 60;
 
@@ -74,6 +76,11 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
 
   return (
     <main className="container max-w-screen-md mx-auto py-8 px-4">
+      <ViewContentTracker
+        slug={params.slug}
+        title={post.title}
+        category={post.category || 'อื่นๆ'}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -140,17 +147,12 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
               <div className="bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center">
                 <h3 className="text-xl font-bold mb-2 text-foreground">สนใจสินค้าชิ้นนี้?</h3>
                 <p className="text-muted-foreground mb-6">คลิกเพื่อดูรายละเอียดเพิ่มเติม หรือสั่งซื้อในราคาพิเศษได้เลย</p>
-                <a 
-                  href={post.affiliate_link} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="block w-full sm:inline-block"
-                >
-                  <Button size="lg" className="w-full sm:w-auto h-auto rounded-full px-4 sm:px-8 py-4 sm:py-6 text-sm sm:text-base whitespace-normal shadow-lg shadow-primary/25 hover:scale-105 transition-transform duration-200">
-                    <ShoppingCart className="w-5 h-5 mr-2 shrink-0" />
-                    <span>ดูรายละเอียด / สั่งซื้อบน Shopee</span>
-                  </Button>
-                </a>
+                <AffiliateCtaButton
+                  href={post.affiliate_link}
+                  slug={params.slug}
+                  title={post.title}
+                  category={post.category || 'อื่นๆ'}
+                />
               </div>
             </>
           )}
