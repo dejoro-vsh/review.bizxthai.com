@@ -127,21 +127,28 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
           </div>
 
           {post.affiliate_link && (
-            <div className="my-5 p-4 sm:p-5 rounded-2xl bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800/60 flex flex-col items-center text-center gap-2.5">
-              <div className="text-xs sm:text-sm font-medium text-orange-900 dark:text-orange-200">
-                🔥 อัปเดตราคาล่าสุด โค้ดส่วนลด และรีวิวจากผู้ซื้อจริง
+            <div className="my-6 p-4 sm:px-5 sm:py-4 rounded-xl bg-gradient-to-r from-orange-50/90 to-amber-50/60 dark:from-orange-950/30 dark:to-amber-950/20 border border-orange-200/80 dark:border-orange-800/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+              <div className="text-center sm:text-left space-y-0.5">
+                <div className="text-sm font-bold text-foreground">
+                  🔥 เช็กโปรล่าสุด & รีวิวจากผู้ซื้อจริง
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  เทียบราคาและดูโค้ดส่วนลดก่อนกดสั่งได้เลย
+                </div>
               </div>
-              <AffiliateCtaButton
-                href={post.affiliate_link}
-                slug={params.slug}
-                title={post.title}
-                category={post.category || 'อื่นๆ'}
-                placement="top"
-              />
+              <div className="shrink-0 w-full sm:w-auto">
+                <AffiliateCtaButton
+                  href={post.affiliate_link}
+                  slug={params.slug}
+                  title={post.title}
+                  category={post.category || 'อื่นๆ'}
+                  placement="top"
+                />
+              </div>
             </div>
           )}
 
-          <Separator className="my-8" />
+          <Separator className="my-6" />
           
           <div 
             className="prose prose-slate max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-primary/80 prose-img:rounded-xl" 
@@ -159,9 +166,11 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
           {post.affiliate_link && (
             <>
               <Separator className="my-10" />
-              <div className="bg-orange-50/70 dark:bg-orange-950/25 border border-orange-200 dark:border-orange-800/50 rounded-2xl p-6 sm:p-8 text-center">
-                <h3 className="text-xl font-bold mb-2 text-foreground">เช็กโปรโมชันล่าสุดก่อนตัดสินใจ</h3>
-                <p className="text-muted-foreground mb-6">กดดูราคาล่าสุด โค้ดส่วนลด และรีวิวจากผู้ซื้อจริงบน Shopee ได้เลย</p>
+              <div className="bg-gradient-to-br from-orange-50/80 to-amber-50/40 dark:from-orange-950/25 dark:to-amber-950/15 border border-orange-200/80 dark:border-orange-800/50 rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center gap-4">
+                <div className="space-y-1">
+                  <h3 className="text-xl font-bold text-foreground">เช็กโปรโมชันล่าสุดก่อนตัดสินใจ</h3>
+                  <p className="text-sm text-muted-foreground">กดดูราคาล่าสุด โค้ดส่วนลด และรีวิวจากผู้ซื้อจริงบน Shopee ได้เลย</p>
+                </div>
                 <AffiliateCtaButton
                   href={post.affiliate_link}
                   slug={params.slug}

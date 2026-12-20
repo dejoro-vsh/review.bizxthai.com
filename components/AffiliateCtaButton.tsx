@@ -71,13 +71,13 @@ export default function AffiliateCtaButton({
       target="_blank"
       rel="noopener noreferrer"
       onClick={handleClick}
-      className="block w-full sm:inline-block"
+      className="inline-flex w-full sm:w-auto justify-center"
     >
       <Button
         size="lg"
-        className="w-full sm:w-auto h-auto rounded-full px-5 sm:px-8 py-4 sm:py-5 text-sm sm:text-base font-bold whitespace-normal bg-[#ee4d2d] hover:bg-[#d73211] text-white shadow-lg shadow-orange-500/25 hover:scale-[1.03] transition-transform duration-200 flex items-center justify-center gap-2"
+        className="w-full sm:w-auto h-auto rounded-full px-6 py-3.5 text-sm sm:text-base font-bold whitespace-normal bg-gradient-to-r from-[#ee4d2d] to-[#ff6534] hover:from-[#d73211] hover:to-[#ee4d2d] text-white shadow-md shadow-orange-500/20 hover:shadow-lg hover:scale-[1.02] transition-all duration-200 flex items-center justify-center gap-2"
       >
-        <ShoppingCart className="w-5 h-5 shrink-0" />
+        <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
         <span>{label}</span>
         <ExternalLink className="w-4 h-4 shrink-0 opacity-90" />
       </Button>
