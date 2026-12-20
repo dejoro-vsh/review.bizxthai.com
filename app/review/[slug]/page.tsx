@@ -75,7 +75,7 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
   };
 
   return (
-    <main className="container max-w-screen-md mx-auto py-8 px-4">
+    <main className={`container max-w-screen-md mx-auto py-8 px-4 ${post.affiliate_link ? 'pb-24 md:pb-8' : ''}`}>
       <ViewContentTracker
         slug={params.slug}
         title={post.title}
@@ -114,7 +114,7 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
             {post.title}
           </h1>
           
-          <div className="flex items-center gap-4 mb-8">
+          <div className="flex items-center gap-4 mb-6">
             <div className="w-12 h-12 rounded-full overflow-hidden bg-muted border-2 border-background shadow-sm">
               <img src="https://i.pravatar.cc/150?img=11" alt="BizXThai" className="w-full h-full object-cover" />
             </div>
@@ -125,6 +125,21 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
               </div>
             </div>
           </div>
+
+          {post.affiliate_link && (
+            <div className="my-5 p-4 sm:p-5 rounded-2xl bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800/60 flex flex-col items-center text-center gap-2.5">
+              <div className="text-xs sm:text-sm font-medium text-orange-900 dark:text-orange-200">
+                🔥 อัปเดตราคาล่าสุด โค้ดส่วนลด และรีวิวจากผู้ซื้อจริง
+              </div>
+              <AffiliateCtaButton
+                href={post.affiliate_link}
+                slug={params.slug}
+                title={post.title}
+                category={post.category || 'อื่นๆ'}
+                placement="top"
+              />
+            </div>
+          )}
 
           <Separator className="my-8" />
           
@@ -144,20 +159,32 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
           {post.affiliate_link && (
             <>
               <Separator className="my-10" />
-              <div className="bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center">
-                <h3 className="text-xl font-bold mb-2 text-foreground">สนใจสินค้าชิ้นนี้?</h3>
-                <p className="text-muted-foreground mb-6">คลิกเพื่อดูรายละเอียดเพิ่มเติม หรือสั่งซื้อในราคาพิเศษได้เลย</p>
+              <div className="bg-orange-50/70 dark:bg-orange-950/25 border border-orange-200 dark:border-orange-800/50 rounded-2xl p-6 sm:p-8 text-center">
+                <h3 className="text-xl font-bold mb-2 text-foreground">เช็กโปรโมชันล่าสุดก่อนตัดสินใจ</h3>
+                <p className="text-muted-foreground mb-6">กดดูราคาล่าสุด โค้ดส่วนลด และรีวิวจากผู้ซื้อจริงบน Shopee ได้เลย</p>
                 <AffiliateCtaButton
                   href={post.affiliate_link}
                   slug={params.slug}
                   title={post.title}
                   category={post.category || 'อื่นๆ'}
+                  placement="bottom"
                 />
               </div>
             </>
           )}
         </div>
       </article>
+
+      {post.affiliate_link && (
+        <AffiliateCtaButton
+          href={post.affiliate_link}
+          slug={params.slug}
+          title={post.title}
+          category={post.category || 'อื่นๆ'}
+          placement="sticky"
+          variant="sticky"
+        />
+      )}
     </main>
   );
 }

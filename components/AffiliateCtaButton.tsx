@@ -1,6 +1,6 @@
 "use client";
 
-import { ShoppingCart } from "lucide-react";
+import { ExternalLink, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface AffiliateCtaButtonProps {
@@ -8,6 +8,9 @@ interface AffiliateCtaButtonProps {
   slug: string;
   title: string;
   category?: string;
+  label?: string;
+  placement?: "top" | "bottom" | "sticky";
+  variant?: "inline" | "sticky";
 }
 
 /**
@@ -18,6 +21,9 @@ export default function AffiliateCtaButton({
   slug,
   title,
   category = "อื่นๆ",
+  label = "เช็คราคาพิเศษ และส่วนลด บน Shopee",
+  placement = "bottom",
+  variant = "inline",
 }: AffiliateCtaButtonProps) {
   const handleClick = () => {
     if (typeof window !== "undefined" && typeof window.fbq === "function") {
@@ -31,9 +37,33 @@ export default function AffiliateCtaButton({
         slug,
         title,
         category,
+        placement,
       });
     }
   };
+
+  if (variant === "sticky") {
+    return (
+      <div className="fixed bottom-0 inset-x-0 z-50 md:hidden bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-t border-orange-200 dark:border-zinc-800 px-4 py-3 shadow-[0_-6px_24px_rgba(0,0,0,0.12)]">
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={handleClick}
+          className="block w-full"
+        >
+          <Button
+            size="lg"
+            className="w-full h-auto rounded-full px-4 py-3.5 text-sm font-bold bg-[#ee4d2d] hover:bg-[#d73211] text-white shadow-lg shadow-orange-500/30 flex items-center justify-center gap-2"
+          >
+            <ShoppingCart className="w-4 h-4 shrink-0" />
+            <span>{label}</span>
+            <ExternalLink className="w-4 h-4 shrink-0 opacity-90" />
+          </Button>
+        </a>
+      </div>
+    );
+  }
 
   return (
     <a
@@ -45,10 +75,11 @@ export default function AffiliateCtaButton({
     >
       <Button
         size="lg"
-        className="w-full sm:w-auto h-auto rounded-full px-4 sm:px-8 py-4 sm:py-6 text-sm sm:text-base whitespace-normal shadow-lg shadow-primary/25 hover:scale-105 transition-transform duration-200"
+        className="w-full sm:w-auto h-auto rounded-full px-5 sm:px-8 py-4 sm:py-5 text-sm sm:text-base font-bold whitespace-normal bg-[#ee4d2d] hover:bg-[#d73211] text-white shadow-lg shadow-orange-500/25 hover:scale-[1.03] transition-transform duration-200 flex items-center justify-center gap-2"
       >
-        <ShoppingCart className="w-5 h-5 mr-2 shrink-0" />
-        <span>ดูรายละเอียด / สั่งซื้อบน Shopee</span>
+        <ShoppingCart className="w-5 h-5 shrink-0" />
+        <span>{label}</span>
+        <ExternalLink className="w-4 h-4 shrink-0 opacity-90" />
       </Button>
     </a>
   );
