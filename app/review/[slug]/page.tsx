@@ -127,24 +127,18 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
           </div>
 
           {post.affiliate_link && (
-            <div className="my-6 p-4 sm:px-5 sm:py-4 rounded-xl bg-gradient-to-r from-orange-50/90 to-amber-50/60 dark:from-orange-950/30 dark:to-amber-950/20 border border-orange-200/80 dark:border-orange-800/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
-              <div className="text-center sm:text-left space-y-0.5">
-                <div className="text-sm font-bold text-foreground">
-                  🔥 เช็กโปรล่าสุด & รีวิวจากผู้ซื้อจริง
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  เทียบราคาและดูโค้ดส่วนลดก่อนกดสั่งได้เลย
-                </div>
-              </div>
-              <div className="shrink-0 w-full sm:w-auto">
-                <AffiliateCtaButton
-                  href={post.affiliate_link}
-                  slug={params.slug}
-                  title={post.title}
-                  category={post.category || 'อื่นๆ'}
-                  placement="top"
-                />
-              </div>
+            <div className="my-6 space-y-2">
+              <AffiliateCtaButton
+                href={post.affiliate_link}
+                slug={params.slug}
+                title={post.title}
+                category={post.category || 'อื่นๆ'}
+                placement="top"
+                variant="full"
+              />
+              <p className="text-center text-xs text-muted-foreground">
+                อัปเดตราคาล่าสุด โค้ดส่วนลด และรีวิวจากผู้ซื้อจริงบน Shopee
+              </p>
             </div>
           )}
 

@@ -10,7 +10,7 @@ interface AffiliateCtaButtonProps {
   category?: string;
   label?: string;
   placement?: "top" | "bottom" | "sticky";
-  variant?: "inline" | "sticky";
+  variant?: "inline" | "full" | "sticky";
 }
 
 /**
@@ -54,7 +54,7 @@ export default function AffiliateCtaButton({
         >
           <Button
             size="lg"
-            className="w-full h-auto rounded-full px-4 py-3.5 text-sm font-bold bg-[#ee4d2d] hover:bg-[#d73211] text-white shadow-lg shadow-orange-500/30 flex items-center justify-center gap-2"
+            className="w-full h-auto rounded-xl px-4 py-3.5 text-sm font-bold bg-[#ee4d2d] hover:bg-[#d73211] text-white shadow-md shadow-orange-500/25 flex items-center justify-center gap-2"
           >
             <ShoppingCart className="w-4 h-4 shrink-0" />
             <span>{label}</span>
@@ -62,6 +62,27 @@ export default function AffiliateCtaButton({
           </Button>
         </a>
       </div>
+    );
+  }
+
+  if (variant === "full") {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={handleClick}
+        className="block w-full"
+      >
+        <Button
+          size="lg"
+          className="w-full h-auto rounded-xl px-6 py-4 text-sm sm:text-base font-bold whitespace-normal bg-[#ee4d2d] hover:bg-[#d73211] text-white shadow-sm hover:shadow-md transition-all duration-200 flex items-center justify-center gap-2.5"
+        >
+          <ShoppingCart className="w-5 h-5 shrink-0" />
+          <span>{label}</span>
+          <ExternalLink className="w-4 h-4 shrink-0 opacity-90" />
+        </Button>
+      </a>
     );
   }
 
@@ -75,7 +96,7 @@ export default function AffiliateCtaButton({
     >
       <Button
         size="lg"
-        className="w-full sm:w-auto h-auto rounded-full px-6 py-3.5 text-sm sm:text-base font-bold whitespace-normal bg-gradient-to-r from-[#ee4d2d] to-[#ff6534] hover:from-[#d73211] hover:to-[#ee4d2d] text-white shadow-md shadow-orange-500/20 hover:shadow-lg hover:scale-[1.02] transition-all duration-200 flex items-center justify-center gap-2"
+        className="w-full sm:w-auto sm:min-w-[320px] h-auto rounded-full px-7 py-4 text-sm sm:text-base font-bold whitespace-normal bg-[#ee4d2d] hover:bg-[#d73211] text-white shadow-md shadow-orange-500/20 hover:shadow-lg hover:scale-[1.02] transition-all duration-200 flex items-center justify-center gap-2"
       >
         <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
         <span>{label}</span>
