@@ -8,40 +8,45 @@ import { Separator } from '@/components/ui/separator';
 import SafeImage from "@/components/SafeImage";
 import AffiliateCtaButton from "@/components/AffiliateCtaButton";
 import ViewContentTracker from "@/components/ViewContentTracker";
+import {
+  decodePostHtml,
+  extractFaqPairs,
+  getAllPosts,
+  getCategorySlug,
+  getPostBySlug,
+  SITE_URL,
+} from "@/lib/blog";
 
 export const revalidate = 60;
 
-async function getPost(slug: string) {
-  try {
-    const res = await fetch(`https://shopee-scraper-vercel.vercel.app/api/blog/${slug}?v=2`, {
-      next: { revalidate: 60 }
-    });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch (error) {
-    console.error("Error fetching post:", error);
-    return null;
-  }
-}
-
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const post = await getPost(params.slug);
+  const post = await getPostBySlug(params.slug);
   if (!post) {
     return { title: 'Not Found - BizXThai' };
   }
+  const canonicalUrl = `${SITE_URL}/review/${encodeURIComponent(params.slug)}`;
+  const desc = post.excerpt || `อ่านรีวิวเต็มๆ สำหรับ ${post.title}`;
   return {
     title: `${post.title} | BizXThai รีวิว`,
-    description: post.excerpt || `อ่านรีวิวเต็มๆ สำหรับ ${post.title}`,
+    description: desc,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title: post.title,
-      description: post.excerpt || `อ่านรีวิวเต็มๆ สำหรับ ${post.title}`,
+      description: desc,
+      url: canonicalUrl,
+      type: "article",
       images: post.image_url ? [{ url: post.image_url }] : [],
     },
   };
 }
 
 export default async function ReviewPage({ params }: { params: { slug: string } }) {
-  const post = await getPost(params.slug);
+  const [post, allPosts] = await Promise.all([
+    getPostBySlug(params.slug),
+    getAllPosts(),
+  ]);
 
   if (!post) {
     return (
@@ -60,38 +65,116 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
     year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' 
   });
 
+  const canonicalUrl = `${SITE_URL}/review/${encodeURIComponent(params.slug)}`;
+  const catName = post.category || "อื่นๆ";
+  const catSlug = getCategorySlug(catName);
+  const faqPairs = extractFaqPairs(post.content || "");
+
+  const breadcrumbItems: any[] = [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "หน้าแรก",
+      "item": SITE_URL,
+    },
+  ];
+  if (catSlug) {
+    breadcrumbItems.push({
+      "@type": "ListItem",
+      "position": 2,
+      "name": catName,
+      "item": `${SITE_URL}/category/${catSlug}`,
+    });
+  }
+  breadcrumbItems.push({
+    "@type": "ListItem",
+    "position": breadcrumbItems.length + 1,
+    "name": post.title,
+    "item": canonicalUrl,
+  });
+
+  const jsonLdGraph: any[] = [
+    {
+      "@type": "Article",
+      "headline": post.title,
+      "description": post.excerpt,
+      "image": post.image_url ? [post.image_url] : [],
+      "datePublished": post.created_at,
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": canonicalUrl,
+      },
+      "author": [{
+        "@type": "Organization",
+        "name": "BizXThai Review",
+        "url": SITE_URL,
+      }],
+      "publisher": {
+        "@type": "Organization",
+        "name": "BizXThai Review",
+        "url": SITE_URL,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": breadcrumbItems,
+    },
+  ];
+
+  if (faqPairs.length > 0) {
+    jsonLdGraph.push({
+      "@type": "FAQPage",
+      "mainEntity": faqPairs.map((pair) => ({
+        "@type": "Question",
+        "name": pair.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": pair.answer,
+        },
+      })),
+    });
+  }
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": post.title,
-    "description": post.excerpt,
-    "image": post.image_url ? [post.image_url] : [],
-    "datePublished": post.created_at,
-    "author": [{
-        "@type": "Organization",
-        "name": "BizXThai",
-        "url": "https://review.bizxthai.com"
-    }]
+    "@graph": jsonLdGraph,
   };
+
+  const currentSlug = String(post.slug || params.slug);
+  const sameCategory = allPosts.filter(
+    (p) => String(p.slug || p.id) !== currentSlug && (p.category || "อื่นๆ") === catName
+  );
+  const otherPosts = allPosts.filter(
+    (p) => String(p.slug || p.id) !== currentSlug && (p.category || "อื่นๆ") !== catName
+  );
+  const relatedPosts = [...sameCategory, ...otherPosts].slice(0, 4);
 
   return (
     <main className={`container max-w-screen-md mx-auto py-8 px-4 ${post.affiliate_link ? 'pb-24 md:pb-8' : ''}`}>
       <ViewContentTracker
         slug={params.slug}
         title={post.title}
-        category={post.category || 'อื่นๆ'}
+        category={catName}
       />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       
-      <div className="mb-6">
-        <Link href="/" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+      <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/" className="inline-flex items-center font-medium hover:text-foreground transition-colors">
           <ChevronLeft className="w-4 h-4 mr-1" />
-          กลับหน้าแรก
+          หน้าแรก
         </Link>
-      </div>
+        {catSlug && (
+          <>
+            <span>/</span>
+            <Link href={`/category/${catSlug}`} className="hover:text-foreground transition-colors">
+              {catName}
+            </Link>
+          </>
+        )}
+      </nav>
       
       <article className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
         {post.image_url && (
@@ -147,13 +230,7 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
           <div 
             className="prose prose-slate max-w-none prose-headings:font-bold prose-a:text-primary hover:prose-a:text-primary/80 prose-img:rounded-xl" 
             dangerouslySetInnerHTML={{ 
-              __html: post.content
-                .replace(/```[a-z]*\s*|\s*```/gi, '')
-                .replace(/&lt;/g, '<')
-                .replace(/&gt;/g, '>')
-                .replace(/&quot;/g, '"')
-                .replace(/&#39;/g, "'")
-                .replace(/&amp;/g, '&')
+              __html: decodePostHtml(post.content)
             }}
           />
 
@@ -169,7 +246,7 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
                   href={post.affiliate_link}
                   slug={params.slug}
                   title={post.title}
-                  category={post.category || 'อื่นๆ'}
+                  category={catName}
                   placement="bottom"
                 />
               </div>
@@ -177,6 +254,49 @@ export default async function ReviewPage({ params }: { params: { slug: string } 
           )}
         </div>
       </article>
+
+      {relatedPosts.length > 0 && (
+        <section aria-label="บทความรีวิวที่เกี่ยวข้อง" className="mt-8 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold text-foreground">📚 บทความรีวิวที่เกี่ยวข้อง</h2>
+            {catSlug && (
+              <Link href={`/category/${catSlug}`} className="text-xs font-medium text-primary hover:underline">
+                ดูทั้งหมดใน {catName} →
+              </Link>
+            )}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {relatedPosts.map((rel) => {
+              const relSlug = encodeURIComponent(String(rel.slug || rel.id));
+              return (
+                <Link
+                  key={String(rel.id)}
+                  href={`/review/${relSlug}`}
+                  className="group flex gap-3 p-3 rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-sm transition-all"
+                >
+                  {rel.image_url && (
+                    <div className="w-20 h-20 rounded-lg overflow-hidden bg-muted shrink-0 relative">
+                      <SafeImage
+                        src={rel.image_url}
+                        alt={rel.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0 flex flex-col justify-between">
+                    <div className="text-sm font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors">
+                      {rel.title}
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-1">
+                      {rel.category || "รีวิวแนะนำ"}
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {post.affiliate_link && (
         <AffiliateCtaButton

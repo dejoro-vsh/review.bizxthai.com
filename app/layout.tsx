@@ -8,8 +8,21 @@ import MetaPixel from "@/components/MetaPixel";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "BizXThai Reviews",
-  description: "Read trusted reviews from BizXThai members.",
+  metadataBase: new URL("https://review.bizxthai.com"),
+  title: {
+    default: "BizXThai Review | รีวิวสินค้า Shopee คัดของดี คุ้มค่า สรุปตรงประเด็น",
+    template: "%s",
+  },
+  description:
+    "รวมรีวิวสินค้า Shopee จาก BizXThai สรุปจุดเด่น ข้อพิจารณา (Pros & Cons) และคำถามที่พบบ่อยก่อนตัดสินใจซื้อ",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    siteName: "BizXThai Review",
+    locale: "th_TH",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
