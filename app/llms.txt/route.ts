@@ -15,6 +15,8 @@ export async function GET() {
     `- หน้าหลัก (รวมรีวิวล่าสุด): ${SITE_URL}/`,
     `- 10 อันดับแนะนำ (Top 10): ${SITE_URL}/top-10`,
     `- โปรโมชันเด่น (Hot Deals): ${SITE_URL}/hot-deals`,
+    `- เกี่ยวกับเรา (About BizXThai / นายรีวิว แซ่ตั้ง): ${SITE_URL}/about`,
+    `- นโยบายความเป็นส่วนตัว & Affiliate Disclosure: ${SITE_URL}/privacy`,
     "",
     "## Categories",
     ...Object.entries(CATEGORY_TO_SLUG).map(
